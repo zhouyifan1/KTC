@@ -85,12 +85,19 @@ FVector AKTCScaleCourse::SpawnLocation() const
     return Start->GetComponentLocation();
 }
 
+float AKTCScaleCourse::HallSizeM() const
+{
+    switch (HallPreset)
+    {
+    case EKTCHallPreset::Medium: return 8.f;
+    case EKTCHallPreset::Large:  return 10.f;
+    default:                     return 5.f;
+    }
+}
+
 void AKTCScaleCourse::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
-    HallHeight = FMath::Min(RoomHeight, HallHeight);
-    DoorHeight = FMath::Min(HallHeight, DoorHeight);
-    DoorWidth = FMath::Min(HallWidth, DoorWidth);
     Start->SetRelativeLocation(FVector(-RoomSize * 25, 0, 100));
 
     const float Pitch = PitchCm();
@@ -108,21 +115,21 @@ void AKTCScaleCourse::BuildRoom(FVector Center, int32 Number, bool bExitX, bool 
 {
     const float Half = RoomSize * 50;
     const float H = RoomHeight * 100;
-    const float Open = DoorWidth * 100;
-    const float Top = DoorHeight * 100;
+    const float Open = HallSizeM() * 100;
+    const float Top = HallHeightCm();
     UMaterialInterface* Accent = Number == 1 ? Blue.Get() : Orange.Get();
     Box(Center + FVector(0,0,-10), FVector(2*Half,2*Half,20), Floor);
     Box(Center + FVector(0,0,H+10), FVector(2*Half,2*Half,20), Wall);
 
     // Each wall is built in local +X, then rotated to its side of the room.
-    auto Side = [&](float Yaw, bool bDoor)
+    auto Side = [&](float Yaw, bool bConnected)
     {
         const FRotator Rotation(0,Yaw,0);
         auto Place = [&](FVector P, FVector Size, UMaterialInterface* Mat, bool bSolid = false)
         {
             Box(Center + Rotation.RotateVector(P), Size, Mat, bSolid, Yaw);
         };
-        const float Gap = bDoor ? Open : 0;
+        const float Gap = bConnected ? Open : 0;
         const float Span = Half - Gap/2;
         for (float Sign : {-1.f, 1.f})
         {
@@ -130,17 +137,18 @@ void AKTCScaleCourse::BuildRoom(FVector Center, int32 Number, bool bExitX, bool 
             Place({Half+10,Y,H/2}, {20,Span,H}, Wall, true);
             Place({Half-1,Y,30}, {2,Span,60}, Ink);
             Place({Half-1,Y,67}, {2,Span,8}, Accent);
-            if (bDoor) Place({Half-2,Sign*(Gap/2+8),Top/2}, {4,16,Top}, Accent);
         }
-        if (bDoor)
+        // The hall ceiling runs all the way to the room. Close only the space above it.
+        if (bConnected && H > Top + 20)
         {
-            Place({Half+10,0,(H+Top)/2}, {20,Open,H-Top}, Wall, true);
-            Place({Half-2,0,Top+6}, {4,Open+32,12}, Accent);
+            Place({Half+10,0,(H+Top+20)/2}, {20,Open,H-Top-20}, Wall, true);
         }
-        const float Offset = bDoor ? (Half+Open/2)/2 : 0;
+        if (Span < 110) return; // Do not hang signs or rulers across a wide opening.
+        const float Offset = bConnected ? (Half+Open/2)/2 : 0;
         const float SignWidth = FMath::Min(380.f, Span * 0.82f);
-        Place({Half-2,Offset,H*0.54}, {4,SignWidth,110}, Ink);
-        Label(Center + Rotation.RotateVector({Half-5,Offset,H*0.54}), Yaw+180,
+        const float SignZ = FMath::Min(285.f, H*0.54f);
+        Place({Half-2,Offset,SignZ}, {4,SignWidth,110}, Ink);
+        Label(Center + Rotation.RotateVector({Half-5,Offset,SignZ}), Yaw+180,
               FMath::Min(64.f, SignWidth/5), FString::Printf(TEXT("ROOM  0%d"),Number));
         // A two metre reference with 50 cm divisions, outside the opening.
         const float RulerY = -(Half + Gap/2)/2;
@@ -156,11 +164,13 @@ void AKTCScaleCourse::BuildRoom(FVector Center, int32 Number, bool bExitX, bool 
     Side(90,bExitY);
     Side(-90,bEnterY);
 
+    // Include the vertical distance so tall rooms still receive light at floor level.
+    const float LightRadius = FVector2D(Half*1.36f,H-65).Size();
     for (float X : {-0.52f,0.52f})
     {
         for (float Y : {-0.52f,0.52f})
         {
-            Light(Center+FVector(X*Half,Y*Half,H-65),Half*1.36f,3.1f);
+            Light(Center+FVector(X*Half,Y*Half,H-65),LightRadius,3.1f);
             Box(Center+FVector(X*Half,Y*Half,H-3),{Half*0.64,28,6},Ink,false);
             Box(Center+FVector(X*Half,Y*Half,H-7),{Half*0.62,20,2},Wall,false);
         }
@@ -184,24 +194,26 @@ void AKTCScaleCourse::BuildRoom(FVector Center, int32 Number, bool bExitX, bool 
 
 void AKTCScaleCourse::BuildHall(FVector Origin, float Yaw)
 {
-    const float Length = HallLength * 100;
-    const float Width = HallWidth * 100;
-    const float H = HallHeight * 100;
+    const float Size = HallSizeM() * 100;
+    const float H = HallHeightCm();
     const FRotator Rotation(0,Yaw,0);
     const FVector Center = Origin + Rotation.RotateVector({PitchCm()/2,0,0});
     auto Place = [&](FVector P, FVector Size, UMaterialInterface* Mat, bool bSolid = true)
     {
         Box(Center + Rotation.RotateVector(P),Size,Mat,bSolid,Yaw);
     };
-    Place({0,0,-10},{Length,Width,20},Floor);
-    Place({0,0,H+10},{Length-40,Width,20},Ink);
+    Place({0,0,-10},{Size,Size,20},Floor);
+    Place({0,0,H+10},{Size,Size,20},Wall);
+    // Room wall returns already cover 20 cm at each end unless the hall spans the room.
+    const float SideLength = RoomSize > HallSizeM() ? Size - 40 : Size;
     for (float Sign : {-1.f,1.f})
     {
-        Place({0,Sign*(Width/2+10),H/2},{Length-40,20,H},Wall);
-        Place({0,Sign*(Width/2-1),110},{Length-40,2,20},Ink,false);
-        Place({Sign*(Length/2-5),0,0.6},{10,DoorWidth*100,1.2},Wall,false);
+        Place({0,Sign*(Size/2+10),H/2},{SideLength,20,H},Wall);
+        Place({0,Sign*(Size/2-1),110},{SideLength,2,20},Ink,false);
+        Place({Sign*(Size/2-5),0,0.6},{10,Size,1.2},Wall,false);
     }
-    Light(Center+FVector(0,0,H-50),FMath::Max(600.f,Length),3.f);
+    const float LightRadius = FVector2D(FMath::Max(600.f,Size),H-50).Size();
+    Light(Center+FVector(0,0,H-50),LightRadius,3.f);
 }
 
 void AKTCScaleCourse::ResetRun(AKTCScaleCharacter& Runner)

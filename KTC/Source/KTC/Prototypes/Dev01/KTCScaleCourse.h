@@ -10,6 +10,14 @@ class AKTCScaleCharacter;
 
 enum class EScaleRun { Ready, Timing, Finished };
 
+UENUM(BlueprintType)
+enum class EKTCHallPreset : uint8
+{
+    Small  UMETA(DisplayName="5 x 5 m"),
+    Medium UMETA(DisplayName="8 x 8 m"),
+    Large  UMETA(DisplayName="10 x 10 m")
+};
+
 UCLASS()
 class AKTCScaleCourse : public AActor
 {
@@ -24,23 +32,14 @@ public:
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=10, ClampMax=40))
     float RoomSize = 25;
 
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2, ClampMax=15))
-    float HallLength = 5;
+    UPROPERTY(EditAnywhere, Category="Scale")
+    EKTCHallPreset HallPreset = EKTCHallPreset::Small;
 
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2, ClampMax=9))
-    float HallWidth = 5;
+    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=3, ClampMax=16))
+    float RoomHeight = 10;
 
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=3, ClampMax=8))
-    float RoomHeight = 4;
-
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2.5, ClampMax=8))
-    float HallHeight = 3;
-
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=1, ClampMax=9))
-    float DoorWidth = 2.4f;
-
-    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2.1, ClampMax=8))
-    float DoorHeight = 2.6f;
+    UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2.5, ClampMax=16))
+    float HallHeight = 7.5f;
 
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=1.0, ClampMax=1.88))
     float EyeHeight = 1.75f;
@@ -48,7 +47,8 @@ public:
     UPROPERTY(EditAnywhere, Category="Scale")
     bool bAddTurn = false;
 
-    float PitchCm() const { return 100 * (RoomSize + HallLength); }
+    float HallSizeM() const;
+    float PitchCm() const { return 100 * (RoomSize + HallSizeM()); }
     FVector SpawnLocation() const;
     void ResetRun(AKTCScaleCharacter& Runner);
     EScaleRun State = EScaleRun::Ready;
@@ -66,6 +66,7 @@ private:
 
     double LastX = 0;
     bool bHasSample = false;
+    float HallHeightCm() const { return 100 * FMath::Min(RoomHeight, HallHeight); }
     void BuildRoom(FVector Center, int32 Number, bool bExitX, bool bEnterX, bool bExitY, bool bEnterY);
     void BuildHall(FVector Origin, float Yaw);
     void Box(FVector Center, FVector Size, UMaterialInterface* Material, bool bSolid = true, float Yaw = 0);

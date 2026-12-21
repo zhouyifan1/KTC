@@ -30,7 +30,8 @@ void AKTCScaleHUD::DrawHUD()
     {
         DrawText(Text,Color,36*S,Y*S,GEngine->GetMediumFont(),Size*S);
     };
-    Row(30,FString::Printf(TEXT("DEV01    /    %.1f m    /    %s"),Course.PitchCm()/100,Status),Done ? Gold : Cyan);
+    Row(30,FString::Printf(TEXT("HALL %.0f x %.0f m    /    %.1f m    /    %s"),
+        Course.HallSizeM(),Course.HallSizeM(),Course.PitchCm()/100,Status),Done ? Gold : Cyan);
     Row(53,FString::Printf(TEXT("%.3f s   %s"),Course.Elapsed,Course.bMixedSpeed ? TEXT("MIXED") : TEXT("")),White,1.55f);
     Row(89,FString::Printf(TEXT("[%d]  %.1f m/s     ACTUAL  %.2f m/s"),Runner->Gear,
         Runner->GetCharacterMovement()->MaxWalkSpeed/100,Runner->GetVelocity().Size2D()/100),White);
