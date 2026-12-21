@@ -99,7 +99,11 @@ void AKTCScaleCourse::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
     Start->SetRelativeLocation(FVector(-RoomSize * 25, 0, 100));
+    BuildLayout();
+}
 
+void AKTCScaleCourse::BuildLayout()
+{
     const float Pitch = PitchCm();
     BuildRoom(FVector::ZeroVector, 1, true, false, false, false);
     BuildHall(FVector::ZeroVector, 0);

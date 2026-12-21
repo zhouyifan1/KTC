@@ -44,9 +44,10 @@ public:
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=1.0, ClampMax=1.88))
     float EyeHeight = 1.75f;
 
-    UPROPERTY(EditAnywhere, Category="Scale")
+    UPROPERTY(EditAnywhere, Category="Route")
     bool bAddTurn = false;
 
+    virtual bool UsesTimingLines() const { return true; }
     float HallSizeM() const;
     float PitchCm() const { return 100 * (RoomSize + HallSizeM()); }
     FVector SpawnLocation() const;
@@ -58,17 +59,20 @@ public:
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UChildActorComponent> Start;
     UPROPERTY() TObjectPtr<UStaticMesh> Cube;
+    double LastX = 0;
+    bool bHasSample = false;
+    void BuildRoom(FVector Center, int32 Number, bool bExitX, bool bEnterX, bool bExitY, bool bEnterY);
+    void BuildHall(FVector Origin, float Yaw);
+
+protected:
+    virtual void BuildLayout();
     UPROPERTY() TObjectPtr<UMaterialInterface> Wall;
     UPROPERTY() TObjectPtr<UMaterialInterface> Floor;
     UPROPERTY() TObjectPtr<UMaterialInterface> Ink;
     UPROPERTY() TObjectPtr<UMaterialInterface> Blue;
     UPROPERTY() TObjectPtr<UMaterialInterface> Orange;
 
-    double LastX = 0;
-    bool bHasSample = false;
     float HallHeightCm() const { return 100 * FMath::Min(RoomHeight, HallHeight); }
-    void BuildRoom(FVector Center, int32 Number, bool bExitX, bool bEnterX, bool bExitY, bool bEnterY);
-    void BuildHall(FVector Origin, float Yaw);
     void Box(FVector Center, FVector Size, UMaterialInterface* Material, bool bSolid = true, float Yaw = 0);
     void Label(FVector Center, float Yaw, float Height, const FString& Text);
     void Light(FVector Position, float Radius, float Intensity);

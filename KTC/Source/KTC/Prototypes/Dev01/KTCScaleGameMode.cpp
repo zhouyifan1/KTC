@@ -30,9 +30,18 @@ void AKTCScaleHUD::DrawHUD()
     {
         DrawText(Text,Color,36*S,Y*S,GEngine->GetMediumFont(),Size*S);
     };
-    Row(30,FString::Printf(TEXT("HALL %.0f x %.0f m    /    %.1f m    /    %s"),
-        Course.HallSizeM(),Course.HallSizeM(),Course.PitchCm()/100,Status),Done ? Gold : Cyan);
-    Row(53,FString::Printf(TEXT("%.3f s   %s"),Course.Elapsed,Course.bMixedSpeed ? TEXT("MIXED") : TEXT("")),White,1.55f);
+    if (Course.UsesTimingLines())
+    {
+        Row(30,FString::Printf(TEXT("HALL %.0f x %.0f m    /    %.1f m    /    %s"),
+            Course.HallSizeM(),Course.HallSizeM(),Course.PitchCm()/100,Status),Done ? Gold : Cyan);
+        Row(53,FString::Printf(TEXT("%.3f s   %s"),Course.Elapsed,Course.bMixedSpeed ? TEXT("MIXED") : TEXT("")),White,1.55f);
+    }
+    else
+    {
+        Row(30,TEXT("DEV01    /    FREE WALK"),Cyan);
+        Row(56,FString::Printf(TEXT("ROOM %.1f m    /    HALL %.0f x %.0f m"),
+            Course.RoomSize, Course.HallSizeM(), Course.HallSizeM()),White);
+    }
     Row(89,FString::Printf(TEXT("[%d]  %.1f m/s     ACTUAL  %.2f m/s"),Runner->Gear,
         Runner->GetCharacterMovement()->MaxWalkSpeed/100,Runner->GetVelocity().Size2D()/100),White);
     Row(120,TEXT("1 - 7   SPEED        R   RESET"),Cyan);
