@@ -69,22 +69,28 @@ void AKTCLayoutCourse::BuildLayout()
             {
                 return Center + Rotation.RotateVector(FVector(Outer+Offset,0,Z));
             };
+            // Size is in the wall's frame: X is thickness and Y runs along the edge.
+            // Rotate the mesh as well as the offset, including all attached trim.
+            auto WallPart = [&](double Offset, double Z, FVector Size, UMaterialInterface* Material, bool bSolid)
+            {
+                Box(Local(Offset,Z),Size,Material,bSolid,Yaw);
+            };
 
             // Where ceilings meet, the lower slab already occupies the first 20 cm.
             const float Bottom = Neighbor ? Base+20 : 0;
-            Box(Local(10,(H+Bottom)/2),{20,Length,H-Bottom},Wall);
+            WallPart(10,(H+Bottom)/2,{20,Length,H-Bottom},Wall,true);
             if (!Neighbor)
             {
-                Box(Local(-1,35),{2,Length,70},Ink,false);
-                Box(Local(-1,78),{2,Length,9},Stripe,false);
+                WallPart(-1,35,{2,Length,70},Ink,false);
+                WallPart(-1,78,{2,Length,9},Stripe,false);
             }
 
             const int32 Across = bX ? P.Y : P.X;
             if (Id && Across % 4 == 0 && H-Bottom >= 150 && Length >= 400)
             {
                 const float Z = FMath::Min(H-80,Bottom + (Neighbor ? 105.f : 245.f));
-                Box(Local(-3,Z),{6,375,126},Ink,false);
-                Box(Local(-4,Z-59),{8,375,8},Stripe,false);
+                WallPart(-3,Z,{6,375,126},Ink,false);
+                WallPart(-4,Z-59,{8,375,8},Stripe,false);
                 Label(Local(-7,Z+3),Yaw+180,66,FString::Printf(TEXT("ROOM  %02d"),Id));
             }
         };
