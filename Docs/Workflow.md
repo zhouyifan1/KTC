@@ -1,6 +1,23 @@
-# 工程协作 · 建议
+# 工程协作
 
-本机已核对 UE 5.9.0 与 AllToolsets、BlueprintToolsets、AutomationTestToolset 等目录。当前无 .uproject，本会话未连接 Unreal MCP。以下为接入与验证计划。
+## 目录与配置
+
+| 用途 | 路径或设置 |
+|---|---|
+| 唯一 Git 仓库根目录 | G:\UE\KTC |
+| 策划库与开发交接 | Docs/，与 UE 工程目录同级 |
+| UE 工程根目录 | G:\UE\KTC\KTC |
+| 工程入口 | [KTC/KTC.uproject](../KTC/KTC.uproject) |
+| 本机引擎 | G:\EpicGames\UE_5.9 |
+| 模板与预设 | First Person，C++，Desktop，Scalable |
+| 编辑器构建目标 | KTCEditor，Win64，Development |
+| 运行时模块 | KTC/Source/KTC/，构建规则 KTC.Build.cs |
+| 配置与资产 | KTC/Config/、KTC/Content/ |
+| 模板初始关卡与模式 | /Game/FirstPerson/Lvl_FirstPerson、BP_FirstPersonGameMode |
+| 建议的白盒关卡 | /Game/KTC/Maps/L_Dev01_Scale，对应 KTC/Content/KTC/Maps/L_Dev01_Scale.umap |
+| 预留目录 | 仓库根下 ArtSource/ 和 Tools/，有需要时创建 |
+
+在仓库根执行 Git 操作。编译、编辑器启动和自动化脚本指向内层 KTC.uproject。UE 的 /Game/ 映射到内层工程的 Content/。配置来源见 [DefaultEngine.ini](../KTC/Config/DefaultEngine.ini)。
 
 ## 首次接入
 
@@ -18,4 +35,4 @@
 
 灰盒尺寸稳定后先做一扇低多边形滑门。你定轮廓、阵营色与读图距离。Agent 用 Blender 脚本建模，保留源文件与导出设置。进 UE 核对厘米尺寸、枢轴、法线、碰撞、最大化身通行和遮挡，再批量生产。
 
-建议工程放仓库根目录，Blender 源文件放 ArtSource，游戏资产放 Content/KTC。按任务分支，小步提交。二进制地图和蓝图同一时间只由一方修改。推送前确认远端支持 LFS。
+首次纳管工程时分开提交原始模板和功能改动。检查 KTC/KTC.uproject、KTC/Source、KTC/Config、KTC/Content，保留地图配套的外部 Actor 与对象。先核对 Git LFS 和忽略规则，排除 .idea、.vs、生成的 .sln 与 .slnx、缓存和构建产物。避免对整个仓库一键暂存。按任务分支，小步提交。二进制地图和蓝图同一时间只由一方修改。推送前确认远端支持 LFS。
