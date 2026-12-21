@@ -15,7 +15,7 @@
 3. Move 读取二维向量，把前后、左右的请求交给 AddMovementInput。移动组件负责加速、速度上限和碰撞。画面 ACTUAL 读取水平速度向量的长度，撞墙时它可以降到零。
 4. 按数字 2 时，SelectSpeed 匹配 GearKeys 的下标 1，从 SpeedMps 取出 1.5。引擎的 MaxWalkSpeed 单位为 cm/s，写入 150。此时角色即使站着不动，档位也已改变。再按 R，原地速度归零，档位保持。
 
-小练习：切到 2 档观察静止时的两个速度。按住 W，预期 30 m 约 20 秒。然后按 7，复位，重复同一路线。比较两次 ACTUAL 达到目标值的过程。
+小练习：在 L_Dev01_Scale 切到 2 档观察静止时的两个速度。按住 W，预期 38 m 约 25.33 秒。然后按 1，复位，重复同一路线，预期 4.75 秒。比较两次 ACTUAL 达到目标值的过程。
 
 ## 松开 W 和按下 S 有何区别
 
@@ -31,4 +31,4 @@
 
 ## 和模板的关系
 
-这三个实验类文件组都没有继承 AKTCCharacter、AKTCPlayerController 或模板 GameMode。依赖仍包括 Enhanced Input 模块及现有 Input 文件夹中的两个 IMC 和两个 IA。以后删除模板前，先检查这些资产的引用。移动类或资产需处理原有蓝图引用，保留原模板地图用作手感对照。
+实验代码没有继承 AKTCCharacter、AKTCPlayerController 或模板 GameMode。依赖仍包括 Enhanced Input 模块及现有 Input 文件夹中的两个 IMC 和两个 IA。以后删除模板前，先检查这些资产的引用。移动类或资产需处理原有蓝图引用，保留原模板地图用作手感对照。
