@@ -19,7 +19,7 @@ public:
     AKTCScaleCharacter();
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
-    int32 Gear = 7;
+    int32 Gear = 1; // SpeedMps[0] is the 8 m/s playtest baseline.
     UPROPERTY() TObjectPtr<AKTCScaleCourse> Course;
 
 private:

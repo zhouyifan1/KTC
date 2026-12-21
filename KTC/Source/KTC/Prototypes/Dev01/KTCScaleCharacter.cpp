@@ -15,7 +15,7 @@
 namespace
 {
     const FKey GearKeys[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven };
-    constexpr float SpeedMps[] = { 1, 1.5f, 2, 3, 4, 5, 6 };
+    constexpr float SpeedMps[] = { 8, 1.5f, 2, 3, 4, 5, 6 };
     static_assert(UE_ARRAY_COUNT(GearKeys) == UE_ARRAY_COUNT(SpeedMps));
 }
 

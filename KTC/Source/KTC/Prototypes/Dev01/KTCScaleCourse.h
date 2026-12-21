@@ -30,16 +30,16 @@ public:
 
     // All design dimensions are in metres. UE transforms use centimetres.
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=10, ClampMax=40))
-    float RoomSize = 25;
+    float RoomSize = 30;
 
     UPROPERTY(EditAnywhere, Category="Scale")
-    EKTCHallPreset HallPreset = EKTCHallPreset::Small;
+    EKTCHallPreset HallPreset = EKTCHallPreset::Medium;
 
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=3, ClampMax=16))
     float RoomHeight = 10;
 
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=2.5, ClampMax=16))
-    float HallHeight = 7.5f;
+    float HallHeight = 6;
 
     UPROPERTY(EditAnywhere, Category="Scale", meta=(ClampMin=1.0, ClampMax=1.88))
     float EyeHeight = 1.75f;
