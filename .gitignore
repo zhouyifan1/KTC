@@ -3,7 +3,10 @@ DerivedDataCache/
 Intermediate/
 Saved/
 .vs/
+.idea/
 *.sln
+*.slnx
+/KTC/.vsconfig
 *.suo
 *.blend[0-9]*
 ~$*.docx
