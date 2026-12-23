@@ -15,9 +15,6 @@ public class KTC : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
-			"AIModule",
-			"StateTreeModule",
-			"GameplayStateTreeModule",
 			"UMG",
 			"Slate"
 		});
@@ -25,13 +22,7 @@ public class KTC : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
 		PublicIncludePaths.AddRange(new string[] {
-			"KTC",
-			"KTC/Variant_Horror",
-			"KTC/Variant_Horror/UI",
-			"KTC/Variant_Shooter",
-			"KTC/Variant_Shooter/AI",
-			"KTC/Variant_Shooter/UI",
-			"KTC/Variant_Shooter/Weapons"
+			"KTC"
 		});
 
 		// Uncomment if you are using Slate UI
