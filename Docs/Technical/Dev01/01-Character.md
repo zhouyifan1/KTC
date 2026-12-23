@@ -10,8 +10,8 @@
 
 ## 跟踪一次按键
 
-1. 在内容浏览器打开 Input/IMC_Default。W 会映射到 IA_Move 的向前分量。IMC 是按键与动作之间的映射表。鼠标的映射单独放在 IMC_MouseLook。
-2. SetupPlayerInputComponent 把两套映射交给当前本地玩家，再用 BindAction 注册处理函数。鼠标经 Look 更新控制器旋转。相机跟随控制器俯仰，身体只跟随水平朝向，因此抬头按 W 仍沿地面走。
+1. 在内容浏览器打开 `KTC/Input/Contexts/IMC_Dev01`。IMC 是按键与动作之间的映射表。W 经 Swizzle 修饰器把按键值转到 IA_Move 的 Y 分量，表示向前。鼠标的二维位移映射到 IA_MouseLook。
+2. SetupPlayerInputComponent 将这张表交给当前本地玩家的增强输入子系统，再用 BindAction 注册处理函数。鼠标经 Look 更新控制器旋转。相机跟随控制器俯仰，身体只跟随水平朝向，因此抬头按 W 仍沿地面走。
 3. Move 读取二维向量，把前后、左右的请求交给 AddMovementInput。移动组件负责加速、速度上限和碰撞。画面 ACTUAL 读取水平速度向量的长度，撞墙时它可以降到零。
 4. 按数字 2 时，SelectSpeed 匹配 GearKeys 的下标 1，从 SpeedMps 取出 1.5。引擎的 MaxWalkSpeed 单位为 cm/s，写入 150。此时角色即使站着不动，档位也已改变。再按 R，原地速度归零，档位保持。
 
@@ -31,4 +31,4 @@
 
 ## 和模板的关系
 
-实验代码没有继承 AKTCCharacter、AKTCPlayerController 或模板 GameMode。依赖仍包括 Enhanced Input 模块及现有 Input 文件夹中的两个 IMC 和两个 IA。以后删除模板前，先检查这些资产的引用。移动类或资产需处理原有蓝图引用，保留原模板地图用作手感对照。
+DEV02 已移除模板角色、控制器和游戏模式。实验角色直接继承引擎 ACharacter，使用 Enhanced Input 模块和 KTC 自己的输入资产。数字键和 R 由 C++ 的 BindKey 直接绑定，在 IMC 中找不到它们。移动输入资产时需要同步更新构造函数里的三个资源路径，详见 [工程整理与代码阅读指南](../Dev02/README.md)。

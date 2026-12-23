@@ -9,12 +9,12 @@
 | UE 工程根目录 | G:\UE\KTC\KTC |
 | 工程入口 | [KTC/KTC.uproject](../KTC/KTC.uproject) |
 | 本机引擎 | G:\EpicGames\UE_5.9 |
-| 模板与预设 | First Person，C++，Desktop，Scalable |
+| 建项时的模板与预设 | First Person，C++，Desktop，Scalable。示例内容已在 [DEV02](Technical/Dev02/README.md) 清理 |
 | 编辑器构建目标 | KTCEditor，Win64，Development |
 | 运行时模块 | KTC/Source/KTC/，构建规则 KTC.Build.cs |
 | 配置与资产 | KTC/Config/、KTC/Content/ |
-| 模板初始关卡与模式 | /Game/FirstPerson/Lvl_FirstPerson、BP_FirstPersonGameMode |
-| 建议的白盒关卡 | /Game/KTC/Maps/L_Dev01_Scale，对应 KTC/Content/KTC/Maps/L_Dev01_Scale.umap |
+| 当前默认关卡与模式 | /Game/KTC/Maps/L_Dev01_Layout、/Script/KTC.KTCScaleGameMode |
+| 直线计时白盒 | /Game/KTC/Maps/L_Dev01_Scale，对应 KTC/Content/KTC/Maps/L_Dev01_Scale.umap |
 | 预留目录 | 仓库根下 ArtSource/ 和 Tools/，有需要时创建 |
 
 在仓库根执行 Git 操作。编译、编辑器启动和自动化脚本指向内层 KTC.uproject。UE 的 /Game/ 映射到内层工程的 Content/。配置来源见 [DefaultEngine.ini](../KTC/Config/DefaultEngine.ini)。
