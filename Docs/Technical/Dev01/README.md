@@ -2,6 +2,8 @@
 
 从 [KTC.uproject](../../../KTC/KTC.uproject) 打开工程，内容浏览器进入 `Content/KTC/Maps`。保留模板启动地图。两个测试场均为单人实验。
 
+主策划在[综合场试玩反馈](../../Playtests/2026-12-23-Dev01-ScaleReview.md)中确认暂时沿用本页参数。小房间体验良好，大房间等加入实际玩法内容后再评估。
+
 - **L_Dev01_Layout** 是最终综合场。选择它可体验 8 间房。早期直线计时在这里关闭，HUD 显示 FREE WALK。R 返回 01。选中 KTCLayoutCourse，取消 Show Cover 可移除地标掩体，对照空房体验。参阅[从方格纸到多格房间](04-Layout.md)。
 - **L_Dev01_Scale** 保留直线计时和可选转角。使用下面的流程比较速度。关卡实例保存过的参数可能会覆盖 C++ 默认值，请以面板和 HUD 为准。
 
