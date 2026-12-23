@@ -30,10 +30,9 @@ AKTCScaleCharacter::AKTCScaleCharacter()
     Camera->bUsePawnControlRotation = true;
     Camera->FieldOfView = 90;
 
-    Keyboard = ConstructorHelpers::FObjectFinder<UInputMappingContext>(TEXT("/Game/Input/IMC_Default")).Object;
-    Mouse = ConstructorHelpers::FObjectFinder<UInputMappingContext>(TEXT("/Game/Input/IMC_MouseLook")).Object;
-    MoveAction = ConstructorHelpers::FObjectFinder<UInputAction>(TEXT("/Game/Input/Actions/IA_Move")).Object;
-    LookAction = ConstructorHelpers::FObjectFinder<UInputAction>(TEXT("/Game/Input/Actions/IA_MouseLook")).Object;
+    MappingContext = ConstructorHelpers::FObjectFinder<UInputMappingContext>(TEXT("/Game/KTC/Input/Contexts/IMC_Dev01")).Object;
+    MoveAction = ConstructorHelpers::FObjectFinder<UInputAction>(TEXT("/Game/KTC/Input/Actions/IA_Move")).Object;
+    LookAction = ConstructorHelpers::FObjectFinder<UInputAction>(TEXT("/Game/KTC/Input/Actions/IA_MouseLook")).Object;
 }
 
 void AKTCScaleCharacter::BeginPlay()
@@ -53,9 +52,8 @@ void AKTCScaleCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Super::SetupPlayerInputComponent(Input);
     auto* PC = CastChecked<APlayerController>(Controller);
     auto* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
-    if (!ensure(Subsystem && Keyboard && Mouse && MoveAction && LookAction)) return;
-    Subsystem->AddMappingContext(Keyboard, 0);
-    Subsystem->AddMappingContext(Mouse, 0);
+    if (!ensure(Subsystem && MappingContext && MoveAction && LookAction)) return;
+    Subsystem->AddMappingContext(MappingContext, 0);
     auto* Enhanced = CastChecked<UEnhancedInputComponent>(Input);
     Enhanced->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AKTCScaleCharacter::Move);
     Enhanced->BindAction(LookAction, ETriggerEvent::Triggered, this, &AKTCScaleCharacter::Look);

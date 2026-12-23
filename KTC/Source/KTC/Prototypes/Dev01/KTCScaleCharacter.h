@@ -26,8 +26,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
     UPROPERTY() TObjectPtr<UInputAction> MoveAction;
     UPROPERTY() TObjectPtr<UInputAction> LookAction;
-    UPROPERTY() TObjectPtr<UInputMappingContext> Keyboard;
-    UPROPERTY() TObjectPtr<UInputMappingContext> Mouse;
+    UPROPERTY() TObjectPtr<UInputMappingContext> MappingContext;
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void SelectSpeed(FKey Key);
