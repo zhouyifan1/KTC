@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="296" viewBox="0 0 1000 296" font-family="Arial, sans-serif">
+<title>KTC · A mistaken connection</title>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#233540" fill="none"/></pattern>
+<g id="map">
+<path d="M85 110H235V224H385V110" stroke="#81949f" stroke-width="9" fill="none"/>
+<path d="M55 80h60v60H55z M205 80h60v60h-60z M355 80h60v60h-60z M205 194h60v60h-60z M355 194h60v60h-60z" fill="#203540" stroke="#afc2cf" stroke-width="2"/>
+<g fill="#f2f7fa" font-size="25" font-weight="bold" text-anchor="middle"><text x="85" y="119">A</text><text x="235" y="119">B</text><text x="385" y="119">C</text><text x="235" y="233">D</text><text x="385" y="233">E</text></g>
+</g></defs>
+<rect width="1000" height="296" rx="12" fill="#101d26"/><rect width="1000" height="296" fill="url(#grid)"/>
+<path d="M500 24V272" stroke="#48606f"/>
+<g transform="translate(14 0)"><text x="55" y="46" fill="#67e1ca" font-size="17" letter-spacing="2">01 / TEAM MAP</text>
+<use href="#map"/><path d="M115 110H205M265 110H355" fill="none" stroke="#67e1ca" stroke-width="7"/>
+<path d="M338 99l17 11-17 11" fill="#67e1ca"/></g>
+<g transform="translate(514 0)"><text x="55" y="46" fill="#ffb25e" font-size="17" letter-spacing="2">02 / ACTUAL LAYOUT</text><use href="#map"/>
+<path d="M115 110H205M235 140V194M265 224H355M385 194V140" stroke="#67e1ca" stroke-width="6" stroke-dasharray="9 5"/>
+<path d="M298 98l24 24m0-24l-24 24" stroke="#ffb25e" stroke-width="6"/>
+<path d="M374 157l11-17 11 17" fill="#67e1ca"/></g></svg>
