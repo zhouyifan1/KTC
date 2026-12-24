@@ -53,3 +53,13 @@ KTC 是一款面向熟人组队的非对称战术 FPS 设计。每队 1 名指�
 [基地平面草图](Docs/Base.md) · [对局与 AI 补位](Docs/Match.md) · [武器与弹药箱](Docs/Weapons.md) · [白盒布局与修复记录](Docs/Playtests/2026-12-21-Dev01-Layout.md)
 
 文档中的“已定”指当前策划选择，具体实现和测试范围以试玩记录为准。
+
+## 运行白盒
+
+使用 Git LFS 克隆仓库并执行 `git lfs pull`。另行安装 UE 5.9 及对应 C++ 工具链，在 Windows 下为 [KTC.uproject](KTC/KTC.uproject) 生成项目文件，构建 KTCEditor（Development / Win64）。用编辑器打开工程，播放默认综合场 L_Dev01_Layout。WASD 移动，鼠标转向，R 复位。切换到 L_Dev01_Scale 可做直线计时。详见[实验手册](Docs/Technical/Dev01/README.md)。
+
+## 资产来源与版本说明
+
+本项目基于 Epic Games 的 UE 5.9 First Person C++ 模板，包含安装目录 Templates 下的示例和共享模板资源（含 Manny、Quinn）。Epic 内容适用 [Unreal Engine EULA](https://www.unrealengine.com/en-US/eula/unreal) 第 1 节和第 5(b) 节等相关条款。引擎本体需另行获取。本仓库未为原创策划和代码另行授予开源许可。
+
+公开历史保留原开发过程，移除了本地 Android File Server 令牌并禁用该调试服务，因此实验记录中的部分本地提交号与公开版本不同。
