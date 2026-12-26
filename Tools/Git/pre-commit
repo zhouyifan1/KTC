@@ -1,0 +1,61 @@
+#!/usr/bin/env perl
+# Install as .git/hooks/pre-commit. Keep Git LFS's own hooks in place.
+use strict;
+use warnings;
+use Encode qw(decode FB_CROAK);
+
+sub git_read {
+    open my $fh, '-|', 'git', @_ or die "Cannot start git\n";
+    binmode $fh;
+    local $/;
+    my $data = <$fh> // '';
+    close $fh or die "Cannot inspect index. Commit stopped.\n";
+    return $data;
+}
+
+my $failed = 0;
+sub reject {
+    my ($file, $reason) = @_;
+    $file =~ s/[\x00-\x1f\x7f]/?/g;
+    warn "KTC pre-commit: $file ($reason)\n";
+    $failed = 1;
+}
+
+# Raw diff gives staged object IDs even for partial staging and unusual filenames.
+my @delta = split /\0/, git_read(qw(diff --cached --raw -z --no-abbrev --no-renames --diff-filter=ACMT --));
+while (@delta) {
+    my ($meta, $path) = splice @delta, 0, 2;
+    my (undef, $mode, undef, $oid) = split / /, $meta;
+    next if $mode eq '160000';
+    if ($path =~ m{(?:^|/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.git-credentials|id_(?:rsa|ed25519|ecdsa)|credentials\.json|.*\.(?:pem|p12|pfx|key|keystore|jks)|.*\.local\.ini)$}i
+        && $path !~ m{(?:^|/)\.env\.(?:example|sample|template)$}i) {
+        reject($path, 'private configuration or key file');
+        next;
+    }
+    if (git_read('cat-file','-s',$oid) > 10*1024*1024) {
+        reject($path, 'over 10 MiB; check Git LFS');
+        next;
+    }
+    my $data = git_read('cat-file','blob',$oid);
+    if ($path =~ /\.(?:umap|uasset|blend|fbx|wav|psd)$/i &&
+        $data !~ m{\Aversion https://git-lfs.github.com/spec/v1\noid sha256:[a-f0-9]{64}\nsize \d+\n?\z}) {
+        reject($path, 'expected Git LFS pointer');
+        next;
+    }
+    if ($data =~ /\A(?:\xff\xfe|\xfe\xff)/) {
+        $data = decode('UTF-16', $data, FB_CROAK);
+    } elsif ($data =~ /\x00/) {
+        next;
+    }
+    for my $line (split /\r?\n/, $data) {
+        if ($line =~ /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/
+            || $line =~ /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{24,}|(?:AKIA|ASIA)[A-Z0-9]{16})/
+            || $line =~ m{https?://[^/\s:@]+:[^/\s@]+@}i
+            || $line =~ /\bBearer\s+[A-Za-z0-9_.+\/=-]{16,}/i
+            || $line =~ /(?:^|[\s"'{,])(?:[a-z0-9]+[_-])*(?:security[_-]?token|api[_-]?key|access[_-]?key|secret[_-]?key|(?:access|auth|refresh)[_-]?token|token|client[_-]?secret|secret|password|passwd)["']?\s*[:=]\s*["']?[^\s"'\x24;,#}]+/i) {
+            reject($path, 'possible secret in staged text');
+            last;
+        }
+    }
+}
+exit $failed;

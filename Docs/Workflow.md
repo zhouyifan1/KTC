@@ -36,3 +36,20 @@
 灰盒尺寸稳定后先做一扇低多边形滑门。你定轮廓、阵营色与读图距离。Agent 用 Blender 脚本建模，保留源文件与导出设置。进 UE 核对厘米尺寸、枢轴、法线、碰撞、最大化身通行和遮挡，再批量生产。
 
 首次纳管工程时分开提交原始模板和功能改动。检查 KTC/KTC.uproject、KTC/Source、KTC/Config、KTC/Content，保留地图配套的外部 Actor 与对象。先核对 Git LFS 和忽略规则，排除 .idea、.vs、生成的 .sln 与 .slnx、缓存和构建产物。避免对整个仓库一键暂存。按任务分支，小步提交。二进制地图和蓝图同一时间只由一方修改。推送前确认远端支持 LFS。
+
+## Git 日常流程
+
+在仓库根目录 G:\UE\KTC 使用 main 跟踪 origin/main。只从清理后的 main 创建功能分支。旧开发历史含本机调试配置，请勿从原备份推送、合并旧分支或使用 git push --mirror。提交前检查 git status 和 git diff --cached --stat，显式选择本次文件。推送前检查 git lfs status，正常使用 git push。
+
+### 本地提交检查
+
+当前工作区已启用 [pre-commit](../Tools/Git/pre-commit)。另行克隆不会自动启用。安装 Git LFS 后，在默认 hooks 目录且没有其他 pre-commit 时，用 Git Bash 在仓库根执行以下命令（需 Perl 和 Encode，本机 Git for Windows 已提供）。
+
+~~~sh
+git lfs install --local
+hook=$(git rev-parse --git-path hooks/pre-commit)
+test ! -e "$hook" && cp Tools/Git/pre-commit "$hook" && chmod +x "$hook"
+git hook run pre-commit
+~~~
+
+钩子检查暂存版本，遇到常见凭据文件、Android 调试令牌、常见密钥格式、明文口令、超过 10 MiB 的普通 Git 对象或未走 LFS 的指定资源类型时阻止提交。提示只含路径与原因。误报时先检查暂存内容，移除真实值或改用环境变量，重新暂存。更新脚本后需同步安装副本。它不读取 LFS 指针背后的内容，不保证发现所有密钥，也不能替代资产授权和人工审查。
